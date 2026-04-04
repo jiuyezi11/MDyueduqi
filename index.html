@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件阅读器</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        /* 模式按钮：始终占位，通过 visibility 控制显隐 */
+        .mode-btn {
+            visibility: hidden;
+        }
+        .mode-btn.visible {
+            visibility: visible;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #ededed;
+        }
+
+        /* Header */
+        .header {
+            background: #ededed;
+            border-bottom: 1px solid #d9d9d9;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .header input {
+            flex: 1;
+            background: #fff;
+            border: 1px solid #d9d9d9;
+            color: #000;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .header input:focus {
+            outline: none;
+            border-color: #07c160;
+        }
+
+        .header button {
+            background: #07c160;
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .header button:hover {
+            background: #06ad56;
+        }
+
+        .header button.secondary {
+            background: #fff;
+            color: #333;
+            border: 1px solid #d9d9d9;
+        }
+
+        .header button.secondary:hover {
+            background: #f5f5f5;
+        }
+
+        /* 主区域 */
+        .main {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        /* 左侧文件列表 */
+        .sidebar {
+            width: 260px;
+            min-width: 180px;
+            max-width: 400px;
+            background: #fafafa;
+            border-right: 1px solid #d9d9d9;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .resizer {
+            width: 3px;
+            background: #d9d9d9;
+            cursor: col-resize;
+            flex-shrink: 0;
+        }
+
+        .resizer:hover {
+            background: #07c160;
+        }
+
+        /* 右侧内容区 */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            background: #fff;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .content-inner {
+            padding: 20px 24px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .empty {
+            color: #999;
+            text-align: center;
+            padding-top: 80px;
+            font-size: 14px;
+        }
+
+        .empty .icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        /* 文件列表项 */
+        .file-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            user-select: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .file-item:hover {
+            background: #f0f0f0;
+        }
+
+        .file-item.active {
+            background: #d4efdf;
+            color: #07c160;
+        }
+
+        .file-item .icon {
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+
+        .file-item .name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-item .size {
+            font-size: 11px;
+            color: #999;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .file-item.folder {
+            background: #fafafa;
+        }
+
+        .file-item.folder::before {
+            content: "▶";
+            font-size: 8px;
+            color: #999;
+            transition: transform 0.15s;
+            flex-shrink: 0;
+        }
+
+        .file-item.folder.open::before {
+            transform: rotate(90deg);
+            color: #07c160;
+        }
+
+        .file-item.drive {
+            background: #f5f5f5;
+            color: #666;
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+
+        .file-item.back {
+            background: #f0f0f0;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .file-item.non-previewable {
+            opacity: 0.6;
+        }
+
+        .children {
+            display: none;
+            padding-left: 16px;
+        }
+
+        .children.show {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .error {
+            color: #e53935;
+            background: #ffebee;
+            padding: 10px 12px;
+            font-size: 13px;
+            border-radius: 4px;
+            margin: 10px;
+        }
+
+        /* Markdown 样式 */
+        .content-inner h1 {
+            font-size: 1.4em;
+            margin: 0 0 16px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #d9d9d9;
+            font-weight: 500;
+        }
+
+        .content-inner h2 {
+            font-size: 1.25em;
+            margin: 20px 0 12px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+            font-weight: 500;
+        }
+
+        .content-inner h3 {
+            font-size: 1.1em;
+            margin: 16px 0 10px 0;
+            font-weight: 500;
+        }
+
+        .content-inner h4, .content-inner h5, .content-inner h6 {
+            font-size: 1em;
+            margin: 12px 0 8px 0;
+            font-weight: 500;
+        }
+
+        .content-inner p {
+            margin: 8px 0;
+            line-height: 1.7;
+        }
+
+        .content-inner a {
+            color: #07c160;
+            text-decoration: none;
+        }
+
+        .content-inner a:hover {
+            text-decoration: underline;
+        }
+
+        .content-inner code {
+            background: #f5f5f5;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+            font-size: 0.9em;
+            color: #c7254e;
+        }
+
+        .content-inner pre {
+            background: #f8f8f8;
+            padding: 12px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 12px 0;
+            border: 1px solid #eee;
+        }
+
+        .content-inner pre code {
+            background: none;
+            padding: 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .content-inner blockquote {
+            border-left: 3px solid #07c160;
+            padding-left: 12px;
+            color: #666;
+            margin: 12px 0;
+            background: #f9f9f9;
+            padding: 8px 12px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .content-inner ul, .content-inner ol {
+            padding-left: 1.5em;
+            margin: 8px 0;
+        }
+
+        .content-inner li {
+            margin: 4px 0;
+            line-height: 1.6;
+        }
+
+        .content-inner table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .content-inner th, .content-inner td {
+            border: 1px solid #e0e0e0;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .content-inner th {
+            background: #f5f5f5;
+            font-weight: 500;
+        }
+
+        .content-inner img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        .content-inner hr {
+            border: none;
+            border-top: 1px solid #e0e0e0;
+            margin: 16px 0;
+        }
+
+        /* 图片预览 */
+        .media-preview {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .media-preview img {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .media-filename {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* 视频预览 */
+        .media-preview video {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        /* 音频预览 */
+        .media-preview audio {
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .audio-info {
+            background: #f5f5f5;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .audio-info .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .audio-info .name {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .audio-info .hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        /* 文件信息卡片 */
+        .file-info-card {
+            background: #f9f9f9;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .file-info-card .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .file-info-card .name {
+            font-size: 14px;
+            color: #333;
+            word-break: break-all;
+        }
+
+        .file-info-card .type {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        .hljs {
+            background: transparent !important;
+        }
+
+        /* 文档预览（mammoth） */
+        .doc-preview {
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text);
+        }
+        .doc-preview h1 { font-size: 1.8em; margin: 0.8em 0 0.4em; }
+        .doc-preview h2 { font-size: 1.5em; margin: 0.7em 0 0.3em; }
+        .doc-preview h3 { font-size: 1.2em; margin: 0.6em 0 0.3em; }
+        .doc-preview table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+        .doc-preview td, .doc-preview th { border: 1px solid var(--border); padding: 6px 10px; }
+
+        /* 表格预览 */
+        .sheet-preview {
+            padding: 10px;
+            overflow: auto;
+            max-height: 100%;
+        }
+        .sheet-tabs {
+            display: flex;
+            gap: 2px;
+            padding: 5px 10px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+        }
+        .sheet-tab {
+            padding: 5px 14px;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+            font-size: 12px;
+            color: var(--text2);
+            background: transparent;
+            border: 1px solid transparent;
+            border-bottom: none;
+        }
+        .sheet-tab.active {
+            background: var(--bg);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .sheet-table {
+            border-collapse: collapse;
+            font-size: 12px;
+            width: max-content;
+        }
+        .sheet-table td, .sheet-table th {
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            min-width: 60px;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .sheet-table th {
+            background: var(--bg2);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        /* 编辑器 */
+        .editor {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            resize: none;
+            font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            padding: 16px;
+            background: #fff;
+            overflow-y: auto;
+        }
+
+        .editor:focus {
+            outline: none;
+        }
+
+        /* 模式按钮激活状态 */
+        .header button.active {
+            background: #07c160;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <input type="text" id="pathInput" placeholder="输入路径回车跳转" value="D:\" onkeypress="if(event.key==='Enter')navigateToPath()">
+        <button onclick="navigateToPath()">跳转</button>
+        <button class="secondary" onclick="loadQuickAccess()">盘符</button>
+        <button id="btnSave" onclick="saveFile()" class="mode-btn">保存</button>
+        <div style="flex:1"></div>
+        <button id="btnEdit" class="secondary mode-btn" onclick="switchToEdit()">编辑</button>
+        <button id="btnRead" class="secondary mode-btn" onclick="switchToRead()">阅读</button>
+    </div>
+
+    <div class="main">
+        <div class="sidebar" id="fileTree">
+            <div class="loading">加载中...</div>
+        </div>
+
+        <div class="resizer" id="resizer"></div>
+
+        <div class="content">
+            <div class="content-inner" id="content">
+                <div class="empty">
+                    <div class="icon">📂</div>
+                    点击左侧文件预览<br>
+                    <small style="color:#ccc">Markdown / 图片 / 视频 / 音频<br>字幕 / 代码 / CSV</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPath = 'D:\\';
+        let editMode = false;
+        let currentFile = null;      // 当前文件路径
+        let fileContent = '';        // 当前文件内容
+        let currentEditable = false; // 当前文件是否可编辑
+
+        window.onload = function() {
+            loadQuickAccess();
+            // 读取 hash 参数，自动打开文件
+            if (location.hash.startsWith('#file=')) {
+                const filePath = decodeURIComponent(location.hash.slice(6));
+                loadFile(filePath);
+            }
+        };
+
+        // 监听 hash 变化（前进/后退）
+        window.addEventListener('hashchange', function() {
+            if (location.hash.startsWith('#file=')) {
+                const filePath = decodeURIComponent(location.hash.slice(6));
+                loadFile(filePath, false);
+            }
+        });
+
+        // 切换到编辑模式
+        function switchToEdit() {
+            if (!currentFile) {
+                alert('请先打开一个 MD 文件');
+                return;
+            }
+            editMode = true;
+            updateModeButtons();
+            
+            const content = document.getElementById('content');
+            content.innerHTML = `<textarea class="editor" id="editor">${escapeHtml(fileContent)}</textarea>`;
+            document.getElementById('editor').focus();
+        }
+
+        // 切换到阅读模式
+        function switchToRead() {
+            if (editMode) {
+                // 渲染编辑后的内容（不读文件）
+                const editedContent = document.getElementById('editor')?.value || fileContent;
+                fileContent = editedContent;
+                renderMarkdown(editedContent);
+            }
+            editMode = false;
+            updateModeButtons();
+        }
+
+        // 更新模式按钮状态
+        function updateModeButtons() {
+            const showEdit = currentEditable;
+            const showSave = editMode;
+            document.getElementById('btnEdit').classList.toggle('visible', showEdit);
+            document.getElementById('btnEdit').classList.toggle('active', editMode);
+            document.getElementById('btnRead').classList.toggle('visible', showEdit);
+            document.getElementById('btnRead').classList.toggle('active', !editMode && showEdit);
+            document.getElementById('btnSave').classList.toggle('visible', showSave);
+        }
+
+        // 保存文件
+        async function saveFile() {
+            if (!currentFile) return;
+            
+            const editor = document.getElementById('editor');
+            if (!editor) return;
+            
+            const content = editor.value;
+            
+            try {
+                const response = await fetch('/api/write', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({path: currentFile, content: content})
+                });
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('保存失败: ' + data.error);
+                } else {
+                    fileContent = content;
+                    alert('保存成功');
+                }
+            } catch (e) {
+                alert('保存失败');
+            }
+        }
+
+        // 渲染 Markdown
+        function renderMarkdown(content) {
+            const html = marked.parse(content);
+            document.getElementById('content').innerHTML = `<div class="content-inner">${html}</div>`;
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        }
+
+        // 渲染代码文件
+        function renderCode(content, language) {
+            let highlighted;
+            if (language && hljs.getLanguage(language)) {
+                highlighted = hljs.highlight(content, { language: language }).value;
+            } else {
+                highlighted = hljs.highlightAuto(content).value;
+            }
+            document.getElementById('content').innerHTML = `
+                <div class="content-inner">
+                    <pre><code class="hljs">${highlighted}</code></pre>
+                </div>
+            `;
+        }
+
+        // 渲染字幕文件 (SRT/ASS/VTT)
+        function renderSubtitle(content, path) {
+            const ext = path.toLowerCase().split('.').pop();
+            let rows = [];
+
+            if (ext === 'srt') {
+                rows = parseSRT(content);
+            } else if (ext === 'vtt') {
+                rows = parseVTT(content);
+            } else if (ext === 'ass') {
+                rows = parseASS(content);
+            } else {
+                // 其他格式直接显示文本
+                document.getElementById('content').innerHTML = `<div class="content-inner"><pre>${escapeHtml(content)}</pre></div>`;
+                return;
+            }
+
+            let html = `<div class="content-inner"><table class="subtitle-table">
+                <thead><tr><th style="width:60px">#</th><th style="width:200px">时间</th><th>文本</th></tr></thead><tbody>`;
+
+            rows.forEach(row => {
+                html += `<tr>
+                    <td style="text-align:center">${row.index}</td>
+                    <td style="font-family:monospace;font-size:12px">${row.time}</td>
+                    <td>${escapeHtml(row.text)}</td>
+                </tr>`;
+            });
+
+            html += '</tbody></table></div>';
+
+            // 添加字幕表格样式
+            if (!document.getElementById('subtitle-style')) {
+                const style = document.createElement('style');
+                style.id = 'subtitle-style';
+                style.textContent = `
+                    .subtitle-table { width:100%; border-collapse:collapse; font-size:13px; }
+                    .subtitle-table th, .subtitle-table td { border:1px solid #e0e0e0; padding:6px 8px; vertical-align:top; }
+                    .subtitle-table th { background:#f5f5f5; font-weight:500; }
+                    .subtitle-table tr:hover { background:#f9f9f9; }
+                `;
+                document.head.appendChild(style);
+            }
+
+            document.getElementById('content').innerHTML = html;
+        }
+
+        // 解析 SRT 字幕
+        function parseSRT(content) {
+            const blocks = content.trim().split(/\n\n+/);
+            const rows = [];
+            let idx = 0;
+
+            blocks.forEach(block => {
+                const lines = block.split('\n');
+                if (lines.length < 2) return;
+
+                const numMatch = lines[0].match(/^(\d+)$/);
+                if (!numMatch) return;
+
+                const index = parseInt(numMatch[1]);
+                const timeMatch = lines[1].match(/(\d{2}:\d{2}:\d{2}[,\.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,\.]\d{3})/);
+                if (!timeMatch) return;
+
+                const time = timeMatch[1] + ' → ' + timeMatch[2];
+                const text = lines.slice(2).join('\n');
+
+                rows.push({ index, time, text });
+            });
+
+            return rows;
+        }
+
+        // 解析 VTT 字幕
+        function parseVTT(content) {
+            const lines = content.split('\n');
+            const rows = [];
+            let idx = 0;
+            let i = 0;
+
+            // 跳过 WEBVTT 头部
+            while (i < lines.length && !lines[i].match(/\d{2}:\d{2}/)) {
+                i++;
+            }
+
+            while (i < lines.length) {
+                const line = lines[i];
+                const timeMatch = line.match(/(\d{2}:\d{2}:\d{2}\.\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}\.\d{3})/);
+                if (!timeMatch) {
+                    i++;
+                    continue;
+                }
+
+                idx++;
+                const time = timeMatch[1] + ' → ' + timeMatch[2];
+                let text = '';
+                i++;
+
+                while (i < lines.length && lines[i].trim() && !lines[i].match(/\d{2}:\d{2}/)) {
+                    text += (text ? '\n' : '') + lines[i];
+                    i++;
+                }
+
+                rows.push({ index: idx, time, text });
+            }
+
+            return rows;
+        }
+
+        // 解析 ASS 字幕（简化版）
+        function parseASS(content) {
+            const lines = content.split('\n');
+            const rows = [];
+            let idx = 0;
+
+            lines.forEach(line => {
+                if (!line.startsWith('Dialogue:')) return;
+
+                idx++;
+                const parts = line.substring(9).split(',');
+                if (parts.length < 10) return;
+
+                const start = parts[1].trim();
+                const end = parts[2].trim();
+                const text = parts.slice(9).join(',').replace(/\\N/g, '\n').replace(/\{[^}]+\}/g, '');
+
+                rows.push({
+                    index: idx,
+                    time: start + ' → ' + end,
+                    text: text.trim()
+                });
+            });
+
+            return rows;
+        }
+
+        // 渲染 CSV/TSV 文件
+        function renderCSV(content, path) {
+            const ext = path.toLowerCase().split('.').pop();
+            const delimiter = ext === 'tsv' ? '\t' : ',';
+            const lines = content.split('\n').filter(l => l.trim());
+
+            let html = `<div class="content-inner"><table class="csv-table">
+                <thead><tr>`;
+
+            // 第一行作为表头
+            const headers = parseCSVLine(lines[0], delimiter);
+            headers.forEach(h => {
+                html += `<th>${escapeHtml(h)}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            // 数据行
+            for (let i = 1; i < lines.length; i++) {
+                const cells = parseCSVLine(lines[i], delimiter);
+                html += '<tr>';
+                cells.forEach(c => {
+                    html += `<td>${escapeHtml(c)}</td>`;
+                });
+                html += '</tr>';
+            }
+
+            html += '</tbody></table></div>';
+
+            // 添加 CSV 表格样式
+            if (!document.getElementById('csv-style')) {
+                const style = document.createElement('style');
+                style.id = 'csv-style';
+                style.textContent = `
+                    .csv-table { width:100%; border-collapse:collapse; font-size:13px; }
+                    .csv-table th, .csv-table td { border:1px solid #e0e0e0; padding:6px 8px; text-align:left; }
+                    .csv-table th { background:#f5f5f5; font-weight:500; }
+                    .csv-table tr:hover { background:#f9f9f9; }
+                `;
+                document.head.appendChild(style);
+            }
+
+            document.getElementById('content').innerHTML = html;
+        }
+
+        // 解析 CSV 行（处理引号）
+        function parseCSVLine(line, delimiter) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+
+                if (char === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === delimiter && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+
+            result.push(current.trim());
+            return result;
+        }
+
+        async function loadQuickAccess() {
+            try {
+                const response = await fetch('/api/select_folder');
+                const data = await response.json();
+                if (data.folders) {
+                    const container = document.getElementById('fileTree');
+                    let html = '';
+                    data.folders.forEach(folder => {
+                        html += `<div class="file-item drive" onclick="loadDirectory('${folder.path.replace(/\\/g, '\\\\')}')">💾 ${folder.name}</div>`;
+                    });
+                    html += '<div style="padding:8px 12px;color:#999;font-size:11px">点击盘符开始浏览</div>';
+                    container.innerHTML = html;
+                }
+            } catch (e) {
+                console.error('加载盘符失败:', e);
+            }
+        }
+
+        marked.setOptions({
+            breaks: true,
+            gfm: true,
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    return hljs.highlight(code, { language: lang }).value;
+                }
+                return hljs.highlightAuto(code).value;
+            }
+        });
+
+        // 分栏拖动
+        const resizer = document.getElementById('resizer');
+        const sidebar = document.getElementById('fileTree');
+        let isResizing = false;
+
+        resizer.addEventListener('mousedown', (e) => {
+            isResizing = true;
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            const newWidth = e.clientX;
+            if (newWidth >= 150 && newWidth <= 500) {
+                sidebar.style.width = newWidth + 'px';
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isResizing = false;
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        });
+
+        function navigateToPath() {
+            const input = document.getElementById('pathInput');
+            let path = input.value.trim();
+            if (path && !path.endsWith('\\')) {
+                path += '\\';
+            }
+            if (path) {
+                loadDirectory(path);
+            }
+        }
+
+        // 文件类型图标
+        function getFileIcon(item) {
+            if (item.is_dir) return '📁';
+            if (item.is_md) return '📄';
+            
+            const type = item.file_type;
+            const name = item.name.toLowerCase();
+            
+            if (type === 'image') {
+                if (name.endsWith('.gif')) return '🎞️';
+                if (name.endsWith('.svg')) return '📐';
+                return '🖼️';
+            }
+            if (type === 'video') {
+                if (name.endsWith('.mp4')) return '🎬';
+                if (name.endsWith('.mkv') || name.endsWith('.avi')) return '🎥';
+                return '📹';
+            }
+            if (type === 'audio') {
+                if (name.endsWith('.mp3')) return '🎵';
+                if (name.endsWith('.flac') || name.endsWith('.wav')) return '🎼';
+                return '🔊';
+            }
+            return '📋';
+        }
+
+        // 格式化文件大小
+        function formatSize(bytes) {
+            if (!bytes) return '';
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            if (bytes < 1024 * 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+            return (bytes / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+        }
+
+        async function loadDirectory(path) {
+            currentPath = path;
+            document.getElementById('fileTree').innerHTML = '<div class="loading">加载中...</div>';
+
+            try {
+                const response = await fetch(`/api/files?path=${encodeURIComponent(path)}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    document.getElementById('fileTree').innerHTML = `<div class="error">${data.error}</div>`;
+                    return;
+                }
+
+                renderFileTree(data.items, path);
+            } catch (e) {
+                document.getElementById('fileTree').innerHTML = `<div class="error">加载失败</div>`;
+            }
+        }
+
+        function renderFileTree(items, basePath) {
+            const container = document.getElementById('fileTree');
+
+            let html = '';
+
+            // 盘符快捷方式
+            html += `<div class="file-item drive" onclick="loadDirectory('C:\\\\')">💾 C盘</div>`;
+            html += `<div class="file-item drive" onclick="loadDirectory('D:\\\\')">💾 D盘</div>`;
+
+            // 上级目录
+            const parts = basePath.split('\\').filter(p => p);
+            if (parts.length > 1) {
+                const parentPath = parts.slice(0, -1).join('\\') + '\\';
+                if (parentPath.length >= 3) {
+                    html += `<div class="file-item back" onclick="loadDirectory('${parentPath.replace(/\\/g, '\\\\')}')">⬆ 返回上级</div>`;
+                }
+            }
+
+            // 文件夹和文件
+            const folders = items.filter(i => i.is_dir);
+            const files = items.filter(i => !i.is_dir);
+
+            folders.forEach(item => {
+                const escapedName = item.name.replace(/'/g, "\\'");
+                html += `<div class="file-item folder" onclick="toggleFolder(this, '${escapedName}', '${item.path.replace(/\\/g, '\\\\')}')">
+                    <span class="icon">📁</span>
+                    <span class="name">${escapeHtml(item.name)}</span>
+                </div>`;
+            });
+
+            files.forEach(item => {
+                const icon = getFileIcon(item);
+                const canPreview = item.is_previewable;
+                const escapedPath = item.path.replace(/'/g, "\\'");
+                const sizeStr = formatSize(item.size);
+                
+                html += `<div class="file-item ${canPreview ? '' : 'non-previewable'}" onclick="${canPreview ? `loadFile('${escapedPath.replace(/\\/g, '\\\\')}')` : ''}">
+                    <span class="icon">${icon}</span>
+                    <span class="name">${escapeHtml(item.name)}</span>
+                    ${sizeStr ? `<span class="size">${sizeStr}</span>` : ''}
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        async function toggleFolder(element, name, path) {
+            element.classList.toggle('open');
+
+            let childContainer = element.nextElementSibling;
+            if (childContainer && !childContainer.classList.contains('children')) {
+                childContainer = null;
+            }
+
+            if (element.classList.contains('open')) {
+                if (childContainer) {
+                    childContainer.classList.add('show');
+                    return;
+                }
+
+                const childDiv = document.createElement('div');
+                childDiv.className = 'children show';
+                childDiv.innerHTML = '<div class="loading" style="padding:8px;font-size:12px">加载中...</div>';
+                element.after(childDiv);
+
+                try {
+                    const response = await fetch(`/api/files?path=${encodeURIComponent(path)}`);
+                    const data = await response.json();
+
+                    if (data.error) {
+                        childDiv.innerHTML = `<div class="error" style="font-size:12px">${data.error}</div>`;
+                        return;
+                    }
+
+                    let html = '';
+                    const folders = data.items.filter(i => i.is_dir);
+                    const files = data.items.filter(i => !i.is_dir);
+
+                    folders.forEach(item => {
+                        const escapedName = item.name.replace(/'/g, "\\'");
+                        html += `<div class="file-item folder" onclick="toggleFolder(this, '${escapedName}', '${item.path.replace(/\\/g, '\\\\')}')">
+                            <span class="icon">📁</span>
+                            <span class="name">${escapeHtml(item.name)}</span>
+                        </div>`;
+                    });
+
+                    files.forEach(item => {
+                        const icon = getFileIcon(item);
+                        const canPreview = item.is_previewable;
+                        const escapedPath = item.path.replace(/'/g, "\\'");
+                        const sizeStr = formatSize(item.size);
+                        
+                        html += `<div class="file-item ${canPreview ? '' : 'non-previewable'}" onclick="${canPreview ? `loadFile('${escapedPath.replace(/\\/g, '\\\\')}')` : ''}">
+                            <span class="icon">${icon}</span>
+                            <span class="name">${escapeHtml(item.name)}</span>
+                            ${sizeStr ? `<span class="size">${sizeStr}</span>` : ''}
+                        </div>`;
+                    });
+
+                    if (!html) {
+                        html = '<div style="padding:8px;font-size:12px;color:#999">空文件夹</div>';
+                    }
+
+                    childDiv.innerHTML = html;
+                } catch (e) {
+                    childDiv.innerHTML = `<div class="error" style="font-size:12px">加载失败</div>`;
+                }
+            } else if (childContainer) {
+                childContainer.classList.remove('show');
+            }
+        }
+
+        async function loadFile(path, updateHash = true) {
+            // 编辑模式下切换文件，提示保存
+            if (editMode && currentFile && currentFile !== path) {
+                const editor = document.getElementById('editor');
+                if (editor && editor.value !== fileContent) {
+                    if (!confirm('当前文件未保存，是否继续？')) {
+                        return;
+                    }
+                }
+                editMode = false;
+                updateModeButtons();
+            }
+
+            document.getElementById('content').innerHTML = '<div class="loading">加载中...</div>';
+
+            // 更新 hash 和标题
+            if (updateHash) {
+                location.hash = 'file=' + path;
+            }
+            document.title = path.split(/[/\\]/).pop();
+
+            try {
+                const response = await fetch(`/api/read?path=${encodeURIComponent(path)}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    document.getElementById('content').innerHTML = `<div class="error">${data.error}</div>`;
+                    return;
+                }
+
+                currentFile = path;
+                fileContent = data.content;
+                currentEditable = !!data.editable;
+
+                const content = document.getElementById('content');
+                const encodedPath = encodeURIComponent(path);
+
+                updateModeButtons();
+
+                if (data.file_type === 'markdown') {
+                    // Markdown 渲染
+                    renderMarkdown(data.content);
+                    document.getElementById('pathInput').value = data.dir_path;
+                } else if (data.file_type === 'subtitle') {
+                    // 字幕文件 - 表格展示
+                    renderSubtitle(data.content, path);
+                    document.getElementById('pathInput').value = data.dir_path;
+                } else if (data.file_type === 'code') {
+                    // 代码文件 - 语法高亮
+                    renderCode(data.content, data.language || 'plaintext');
+                    document.getElementById('pathInput').value = data.dir_path;
+                } else if (data.file_type === 'csv') {
+                    // CSV/TSV 文件 - 表格展示
+                    renderCSV(data.content, path);
+                    document.getElementById('pathInput').value = data.dir_path;
+                } else if (data.file_type === 'text') {
+                    // 纯文本
+                    renderCode(data.content, 'plaintext');
+                    document.getElementById('pathInput').value = data.dir_path;
+                } else if (data.file_type === 'image') {
+                    // 图片预览
+                    const mediaUrl = `/api/media?path=${encodedPath}`;
+                    content.innerHTML = `
+                        <div class="media-preview">
+                            <img src="${mediaUrl}" alt="${escapeHtml(data.filename)}">
+                            <div class="media-filename">${escapeHtml(data.filename)}</div>
+                        </div>
+                    `;
+                } else if (data.file_type === 'video') {
+                    // 视频预览
+                    const mediaUrl = `/api/media?path=${encodedPath}`;
+                    content.innerHTML = `
+                        <div class="media-preview">
+                            <video controls autoplay>
+                                <source src="${mediaUrl}" type="video/mp4">
+                                您的浏览器不支持视频播放
+                            </video>
+                            <div class="media-filename">${escapeHtml(data.filename)}</div>
+                        </div>
+                    `;
+                } else if (data.file_type === 'audio') {
+                    // 音频预览
+                    const mediaUrl = `/api/media?path=${encodedPath}`;
+                    const icon = path.toLowerCase().endsWith('.mp3') ? '🎵' : 
+                                 path.toLowerCase().endsWith('.flac') || path.toLowerCase().endsWith('.wav') ? '🎼' : '🔊';
+                    content.innerHTML = `
+                        <div class="audio-info">
+                            <div class="icon">${icon}</div>
+                            <div class="name">${escapeHtml(data.filename)}</div>
+                            <audio controls autoplay style="width:100%;max-width:400px;margin-top:16px">
+                                <source src="${mediaUrl}" type="audio/mpeg">
+                                您的浏览器不支持音频播放
+                            </audio>
+                            <div class="hint">点击播放按钮开始播放</div>
+                        </div>
+                    `;
+                } else if (data.file_type === 'document') {
+                    // 文档预览（mammoth.js）
+                    const binaryUrl = `/api/binary?path=${encodedPath}`;
+                    content.innerHTML = '<div class="loading">加载文档中...</div>';
+                    fetch(binaryUrl)
+                        .then(r => r.arrayBuffer())
+                        .then(arrayBuffer => mammoth.convertToHtml({arrayBuffer}))
+                        .then(result => {
+                            content.innerHTML = `<div class="doc-preview">${result.value}</div>`;
+                        })
+                        .catch(err => {
+                            content.innerHTML = `<div class="error">文档加载失败: ${err.message}</div>`;
+                        });
+                } else if (data.file_type === 'spreadsheet') {
+                    // 表格预览（SheetJS）
+                    const binaryUrl = `/api/binary?path=${encodedPath}`;
+                    content.innerHTML = '<div class="loading">加载表格中...</div>';
+                    fetch(binaryUrl)
+                        .then(r => r.arrayBuffer())
+                        .then(arrayBuffer => {
+                            const workbook = XLSX.read(arrayBuffer, {type: 'array'});
+                            const sheetNames = workbook.SheetNames;
+                            let html = '<div class="sheet-preview"><div class="sheet-tabs">';
+                            sheetNames.forEach((name, i) => {
+                                html += `<div class="sheet-tab ${i===0?'active':''}" data-sheet="${escapeHtml(name)}">${escapeHtml(name)}</div>`;
+                            });
+                            html += '</div><div class="sheet-content" id="sheetContent"></div></div>';
+                            content.innerHTML = html;
+                            const renderSheet = (ws) => {
+                                const tableHtml = XLSX.utils.sheet_to_html(ws, {id: 'sheetTable'});
+                                document.getElementById('sheetContent').innerHTML = tableHtml;
+                            };
+                            renderSheet(workbook.Sheets[sheetNames[0]]);
+                            document.querySelectorAll('.sheet-tab').forEach(tab => {
+                                tab.onclick = () => {
+                                    document.querySelectorAll('.sheet-tab').forEach(t => t.classList.remove('active'));
+                                    tab.classList.add('active');
+                                    renderSheet(workbook.Sheets[tab.dataset.sheet]);
+                                };
+                            });
+                        })
+                        .catch(err => {
+                            content.innerHTML = `<div class="error">表格加载失败: ${err.message}</div>`;
+                        });
+                } else {
+                    content.innerHTML = `<div class="error">不支持预览此文件类型</div>`;
+                }
+
+            } catch (e) {
+                document.getElementById('content').innerHTML = `<div class="error">加载失败</div>`;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
