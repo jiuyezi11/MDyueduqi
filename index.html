@@ -10,6 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
+<<<<<<< HEAD
         /* CSS变量 - 浅色模式（默认） */
         :root {
             --bg-primary: #fff;
@@ -74,6 +75,14 @@
             border-color: var(--accent-color);
             opacity: 0.4;
             cursor: not-allowed;
+=======
+        /* 模式按钮：始终占位，通过 visibility 控制显隐 */
+        .mode-btn {
+            visibility: hidden;
+        }
+        .mode-btn.visible {
+            visibility: visible;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         * {
@@ -85,6 +94,7 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             height: 100vh;
+<<<<<<< HEAD
             overflow: hidden;
             background: var(--bg-page);
         }
@@ -100,6 +110,44 @@
             background: var(--bg-primary);
             color: var(--text-primary);
             border: 1px solid var(--border-color);
+=======
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #ededed;
+        }
+
+        /* Header */
+        .header {
+            background: #ededed;
+            border-bottom: 1px solid #d9d9d9;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .header input {
+            flex: 1;
+            background: #fff;
+            border: 1px solid #d9d9d9;
+            color: #000;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .header input:focus {
+            outline: none;
+            border-color: #07c160;
+        }
+
+        .header button {
+            background: #07c160;
+            color: #fff;
+            border: none;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             padding: 6px 14px;
             border-radius: 4px;
             cursor: pointer;
@@ -107,6 +155,7 @@
             white-space: nowrap;
         }
 
+<<<<<<< HEAD
         }
 
         /* 路径输入区域 */
@@ -145,19 +194,41 @@
         .sidebar-path button.small-btn {
             padding: 4px 8px;
             font-size: 11px;
+=======
+        .header button:hover {
+            background: #06ad56;
+        }
+
+        .header button.secondary {
+            background: #fff;
+            color: #333;
+            border: 1px solid #d9d9d9;
+        }
+
+        .header button.secondary:hover {
+            background: #f5f5f5;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         /* 主区域 */
         .main {
+<<<<<<< HEAD
             height: 100vh;
             display: flex;
             overflow: hidden;
             background: var(--bg-primary);
             position: relative;
+=======
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            background: #fff;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         /* 左侧文件列表 */
         .sidebar {
+<<<<<<< HEAD
             width: 310px;
             min-width: 180px;
             max-width: 900px;
@@ -279,16 +350,30 @@
 
         .sidebar.collapsed .sidebar-header {
             justify-content: center;
+=======
+            width: 260px;
+            min-width: 180px;
+            max-width: 400px;
+            background: #fafafa;
+            border-right: 1px solid #d9d9d9;
+            overflow-y: auto;
+            flex-shrink: 0;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         .resizer {
             width: 3px;
+<<<<<<< HEAD
             background: var(--border-color);
+=======
+            background: #d9d9d9;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             cursor: col-resize;
             flex-shrink: 0;
         }
 
         .resizer:hover {
+<<<<<<< HEAD
             background: var(--accent-color);
         }
 
@@ -311,11 +396,22 @@
             flex: 1;
             overflow-y: auto;
             background: var(--bg-primary);
+=======
+            background: #07c160;
+        }
+
+        /* 右侧内容区 */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            background: #fff;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             min-width: 300px;
             position: relative;
         }
 
         .content-inner {
+<<<<<<< HEAD
             padding: 5px 10px;
             line-height: 1.6;
             font-size: 14px;
@@ -324,6 +420,15 @@
 
         .empty {
             color: var(--text-tertiary);
+=======
+            padding: 20px 24px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .empty {
+            color: #999;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             text-align: center;
             padding-top: 80px;
             font-size: 14px;
@@ -344,6 +449,7 @@
             align-items: center;
             gap: 8px;
             white-space: nowrap;
+<<<<<<< HEAD
             user-select: none;
             border-bottom: 1px solid var(--border-color);
             color: var(--text-primary);
@@ -356,6 +462,21 @@
         .file-item.active {
             background: rgba(7, 193, 96, 0.15);
             color: var(--accent-color);
+=======
+            overflow: hidden;
+            text-overflow: ellipsis;
+            user-select: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .file-item:hover {
+            background: #f0f0f0;
+        }
+
+        .file-item.active {
+            background: #d4efdf;
+            color: #07c160;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         .file-item .icon {
@@ -363,6 +484,7 @@
             font-size: 14px;
         }
 
+<<<<<<< HEAD
         .file-item {
             display: flex;
             align-items: center;
@@ -400,31 +522,65 @@
 
         .file-item.folder {
             background: var(--bg-secondary);
+=======
+        .file-item .name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-item .size {
+            font-size: 11px;
+            color: #999;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .file-item.folder {
+            background: #fafafa;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         .file-item.folder::before {
             content: "▶";
             font-size: 8px;
+<<<<<<< HEAD
             color: var(--text-tertiary);
+=======
+            color: #999;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             transition: transform 0.15s;
             flex-shrink: 0;
         }
 
         .file-item.folder.open::before {
             transform: rotate(90deg);
+<<<<<<< HEAD
             color: var(--accent-color);
         }
 
         .file-item.drive {
             background: var(--bg-tertiary);
             color: var(--text-secondary);
+=======
+            color: #07c160;
+        }
+
+        .file-item.drive {
+            background: #f5f5f5;
+            color: #666;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             font-size: 12px;
             padding: 6px 12px;
         }
 
         .file-item.back {
+<<<<<<< HEAD
             background: var(--bg-tertiary);
             color: var(--text-secondary);
+=======
+            background: #f0f0f0;
+            color: #666;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             font-size: 12px;
         }
 
@@ -444,7 +600,11 @@
         .loading {
             text-align: center;
             padding: 20px;
+<<<<<<< HEAD
             color: var(--text-tertiary);
+=======
+            color: #999;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             font-size: 14px;
         }
 
@@ -462,42 +622,65 @@
             font-size: 1.4em;
             margin: 0 0 16px 0;
             padding-bottom: 10px;
+<<<<<<< HEAD
             border-bottom: 1px solid var(--border-color);
             font-weight: 500;
             color: var(--text-primary);
+=======
+            border-bottom: 1px solid #d9d9d9;
+            font-weight: 500;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         .content-inner h2 {
             font-size: 1.25em;
             margin: 20px 0 12px 0;
             padding-bottom: 8px;
+<<<<<<< HEAD
             border-bottom: 1px solid var(--border-color);
             font-weight: 500;
             color: var(--text-primary);
+=======
+            border-bottom: 1px solid #eee;
+            font-weight: 500;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         .content-inner h3 {
             font-size: 1.1em;
             margin: 16px 0 10px 0;
             font-weight: 500;
+<<<<<<< HEAD
             color: var(--text-primary);
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         .content-inner h4, .content-inner h5, .content-inner h6 {
             font-size: 1em;
             margin: 12px 0 8px 0;
             font-weight: 500;
+<<<<<<< HEAD
             color: var(--text-primary);
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         .content-inner p {
             margin: 8px 0;
             line-height: 1.7;
+<<<<<<< HEAD
             color: var(--text-primary);
         }
 
         .content-inner a {
             color: var(--accent-color);
+=======
+        }
+
+        .content-inner a {
+            color: #07c160;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             text-decoration: none;
         }
 
@@ -506,7 +689,11 @@
         }
 
         .content-inner code {
+<<<<<<< HEAD
             background: var(--bg-tertiary);
+=======
+            background: #f5f5f5;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             padding: 2px 5px;
             border-radius: 3px;
             font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
@@ -515,12 +702,20 @@
         }
 
         .content-inner pre {
+<<<<<<< HEAD
             background: var(--bg-tertiary);
+=======
+            background: #f8f8f8;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             padding: 12px;
             border-radius: 4px;
             overflow-x: auto;
             margin: 12px 0;
+<<<<<<< HEAD
             border: 1px solid var(--border-color);
+=======
+            border: 1px solid #eee;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         .content-inner pre code {
@@ -528,6 +723,7 @@
             padding: 0;
             font-size: 13px;
             line-height: 1.5;
+<<<<<<< HEAD
             color: var(--text-primary);
         }
 
@@ -537,6 +733,17 @@
             color: var(--text-secondary);
             margin: 12px 0;
             background: var(--bg-tertiary);
+=======
+            color: #333;
+        }
+
+        .content-inner blockquote {
+            border-left: 3px solid #07c160;
+            padding-left: 12px;
+            color: #666;
+            margin: 12px 0;
+            background: #f9f9f9;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             padding: 8px 12px;
             border-radius: 0 4px 4px 0;
         }
@@ -549,7 +756,10 @@
         .content-inner li {
             margin: 4px 0;
             line-height: 1.6;
+<<<<<<< HEAD
             color: var(--text-primary);
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         .content-inner table {
@@ -560,6 +770,7 @@
         }
 
         .content-inner th, .content-inner td {
+<<<<<<< HEAD
             border: 1px solid var(--border-color);
             padding: 8px 10px;
             text-align: left;
@@ -568,6 +779,15 @@
 
         .content-inner th {
             background: var(--bg-tertiary);
+=======
+            border: 1px solid #e0e0e0;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .content-inner th {
+            background: #f5f5f5;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             font-weight: 500;
         }
 
@@ -579,7 +799,11 @@
 
         .content-inner hr {
             border: none;
+<<<<<<< HEAD
             border-top: 1px solid var(--border-color);
+=======
+            border-top: 1px solid #e0e0e0;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             margin: 16px 0;
         }
 
@@ -599,7 +823,11 @@
         .media-filename {
             margin-top: 12px;
             font-size: 13px;
+<<<<<<< HEAD
             color: var(--text-secondary);
+=======
+            color: #666;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         /* 视频预览 */
@@ -619,7 +847,11 @@
         }
 
         .audio-info {
+<<<<<<< HEAD
             background: var(--bg-tertiary);
+=======
+            background: #f5f5f5;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             padding: 16px;
             border-radius: 8px;
             text-align: center;
@@ -632,20 +864,33 @@
 
         .audio-info .name {
             font-size: 14px;
+<<<<<<< HEAD
             color: var(--text-primary);
+=======
+            color: #333;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             margin-bottom: 4px;
         }
 
         .audio-info .hint {
             font-size: 12px;
+<<<<<<< HEAD
             color: var(--text-tertiary);
+=======
+            color: #999;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             margin-top: 8px;
         }
 
         /* 文件信息卡片 */
         .file-info-card {
+<<<<<<< HEAD
             background: var(--bg-tertiary);
             border: 1px solid var(--border-color);
+=======
+            background: #f9f9f9;
+            border: 1px solid #e5e5e5;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             border-radius: 8px;
             padding: 20px;
             text-align: center;
@@ -659,13 +904,21 @@
 
         .file-info-card .name {
             font-size: 14px;
+<<<<<<< HEAD
             color: var(--text-primary);
+=======
+            color: #333;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             word-break: break-all;
         }
 
         .file-info-card .type {
             font-size: 12px;
+<<<<<<< HEAD
             color: var(--text-tertiary);
+=======
+            color: #999;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             margin-top: 8px;
         }
 
@@ -678,13 +931,21 @@
             padding: 20px;
             font-size: 14px;
             line-height: 1.8;
+<<<<<<< HEAD
             color: var(--text-primary);
+=======
+            color: var(--text);
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
         .doc-preview h1 { font-size: 1.8em; margin: 0.8em 0 0.4em; }
         .doc-preview h2 { font-size: 1.5em; margin: 0.7em 0 0.3em; }
         .doc-preview h3 { font-size: 1.2em; margin: 0.6em 0 0.3em; }
         .doc-preview table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+<<<<<<< HEAD
         .doc-preview td, .doc-preview th { border: 1px solid var(--border-color); padding: 6px 10px; }
+=======
+        .doc-preview td, .doc-preview th { border: 1px solid var(--border); padding: 6px 10px; }
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
 
         /* 表格预览 */
         .sheet-preview {
@@ -696,23 +957,38 @@
             display: flex;
             gap: 2px;
             padding: 5px 10px;
+<<<<<<< HEAD
             background: var(--bg-secondary);
             border-bottom: 1px solid var(--border-color);
+=======
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
         .sheet-tab {
             padding: 5px 14px;
             cursor: pointer;
             border-radius: 4px 4px 0 0;
             font-size: 12px;
+<<<<<<< HEAD
             color: var(--text-secondary);
+=======
+            color: var(--text2);
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             background: transparent;
             border: 1px solid transparent;
             border-bottom: none;
         }
         .sheet-tab.active {
+<<<<<<< HEAD
             background: var(--bg-primary);
             color: var(--text-primary);
             border-color: var(--border-color);
+=======
+            background: var(--bg);
+            color: var(--text);
+            border-color: var(--border);
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
         .sheet-table {
             border-collapse: collapse;
@@ -720,17 +996,27 @@
             width: max-content;
         }
         .sheet-table td, .sheet-table th {
+<<<<<<< HEAD
             border: 1px solid var(--border-color);
+=======
+            border: 1px solid var(--border);
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             padding: 4px 10px;
             min-width: 60px;
             max-width: 300px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+<<<<<<< HEAD
             color: var(--text-primary);
         }
         .sheet-table th {
             background: var(--bg-secondary);
+=======
+        }
+        .sheet-table th {
+            background: var(--bg2);
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             font-weight: 600;
             position: sticky;
             top: 0;
@@ -752,8 +1038,12 @@
             font-size: 14px;
             line-height: 1.5;
             padding: 16px;
+<<<<<<< HEAD
             background: var(--bg-primary);
             color: var(--text-primary);
+=======
+            background: #fff;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             overflow-y: auto;
         }
 
@@ -761,6 +1051,7 @@
             outline: none;
         }
 
+<<<<<<< HEAD
         /* 深色模式按钮 */
         .theme-btn {
             background: var(--bg-primary);
@@ -812,6 +1103,29 @@
             <div class="sidebar-content" id="fileTree">
                 <div class="loading">加载中...</div>
             </div>
+=======
+        /* 模式按钮激活状态 */
+        .header button.active {
+            background: #07c160;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <input type="text" id="pathInput" placeholder="输入路径回车跳转" value="D:\" onkeypress="if(event.key==='Enter')navigateToPath()">
+        <button onclick="navigateToPath()">跳转</button>
+        <button class="secondary" onclick="loadQuickAccess()">盘符</button>
+        <button id="btnSave" onclick="saveFile()" class="mode-btn">保存</button>
+        <div style="flex:1"></div>
+        <button id="btnEdit" class="secondary mode-btn" onclick="switchToEdit()">编辑</button>
+        <button id="btnRead" class="secondary mode-btn" onclick="switchToRead()">阅读</button>
+    </div>
+
+    <div class="main">
+        <div class="sidebar" id="fileTree">
+            <div class="loading">加载中...</div>
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         </div>
 
         <div class="resizer" id="resizer"></div>
@@ -821,7 +1135,11 @@
                 <div class="empty">
                     <div class="icon">📂</div>
                     点击左侧文件预览<br>
+<<<<<<< HEAD
                     <small style="color:var(--text-tertiary)">Markdown / 图片 / 视频 / 音频<br>字幕 / 代码 / CSV</small>
+=======
+                    <small style="color:#ccc">Markdown / 图片 / 视频 / 音频<br>字幕 / 代码 / CSV</small>
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
                 </div>
             </div>
         </div>
@@ -836,6 +1154,7 @@
 
         window.onload = function() {
             loadQuickAccess();
+<<<<<<< HEAD
             
             // 恢复主题
             const savedTheme = localStorage.getItem('theme') || 'light';
@@ -853,6 +1172,8 @@
                 // 展开状态时恢复保存的宽度
                 sidebarEl.style.width = savedWidth + 'px';
             }
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             // 读取 hash 参数，自动打开文件
             if (location.hash.startsWith('#file=')) {
                 const filePath = decodeURIComponent(location.hash.slice(6));
@@ -860,6 +1181,7 @@
             }
         };
 
+<<<<<<< HEAD
         // 设置主题
         function setTheme(theme) {
             const root = document.documentElement;
@@ -903,6 +1225,8 @@
             localStorage.setItem('sidebar_collapsed', isCollapsed);
         }
 
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         // 监听 hash 变化（前进/后退）
         window.addEventListener('hashchange', function() {
             if (location.hash.startsWith('#file=')) {
@@ -913,6 +1237,7 @@
 
         // 切换到编辑模式
         function switchToEdit() {
+<<<<<<< HEAD
             if (!currentFile) return;
             
             // 记录当前滚动比例（content-inner 的父元素才是滚动容器）
@@ -934,10 +1259,23 @@
                 const newMaxScroll = editor.scrollHeight - editor.clientHeight;
                 editor.scrollTo({ top: scrollRatio * newMaxScroll, behavior: 'instant' });
             }, 100);
+=======
+            if (!currentFile) {
+                alert('请先打开一个 MD 文件');
+                return;
+            }
+            editMode = true;
+            updateModeButtons();
+            
+            const content = document.getElementById('content');
+            content.innerHTML = `<textarea class="editor" id="editor">${escapeHtml(fileContent)}</textarea>`;
+            document.getElementById('editor').focus();
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         // 切换到阅读模式
         function switchToRead() {
+<<<<<<< HEAD
             if (!currentFile) return;
             if (editMode) {
                 // 记录编辑器的滚动比例（在替换innerHTML之前）
@@ -958,6 +1296,13 @@
                     const newMaxScroll = scrollContainer.scrollHeight - scrollContainer.clientHeight;
                     scrollContainer.scrollTo({ top: scrollRatio * newMaxScroll, behavior: 'instant' });
                 }, 100);
+=======
+            if (editMode) {
+                // 渲染编辑后的内容（不读文件）
+                const editedContent = document.getElementById('editor')?.value || fileContent;
+                fileContent = editedContent;
+                renderMarkdown(editedContent);
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             }
             editMode = false;
             updateModeButtons();
@@ -965,6 +1310,7 @@
 
         // 更新模式按钮状态
         function updateModeButtons() {
+<<<<<<< HEAD
             const hasFile = !!currentFile;
             const canEdit = currentEditable;
             const isEditing = editMode;
@@ -986,6 +1332,15 @@
             btnSave.classList.toggle('active', isEditing && canEdit && hasFile);
             btnSave.classList.toggle('disabled', !isEditing || !canEdit || !hasFile);
             btnSave.disabled = !isEditing || !canEdit || !hasFile;
+=======
+            const showEdit = currentEditable;
+            const showSave = editMode;
+            document.getElementById('btnEdit').classList.toggle('visible', showEdit);
+            document.getElementById('btnEdit').classList.toggle('active', editMode);
+            document.getElementById('btnRead').classList.toggle('visible', showEdit);
+            document.getElementById('btnRead').classList.toggle('active', !editMode && showEdit);
+            document.getElementById('btnSave').classList.toggle('visible', showSave);
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         }
 
         // 保存文件
@@ -1278,35 +1633,63 @@
 
         // 分栏拖动
         const resizer = document.getElementById('resizer');
+<<<<<<< HEAD
         const sidebar = document.getElementById('sidebar');
+=======
+        const sidebar = document.getElementById('fileTree');
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         let isResizing = false;
 
         resizer.addEventListener('mousedown', (e) => {
             isResizing = true;
             document.body.style.cursor = 'col-resize';
             document.body.style.userSelect = 'none';
+<<<<<<< HEAD
             // 拖拽时禁用transition，避免动画延迟
             sidebar.style.transition = 'none';
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         });
 
         document.addEventListener('mousemove', (e) => {
             if (!isResizing) return;
             const newWidth = e.clientX;
+<<<<<<< HEAD
             if (newWidth >= 180 && newWidth <= 900) {
+=======
+            if (newWidth >= 150 && newWidth <= 500) {
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
                 sidebar.style.width = newWidth + 'px';
             }
         });
 
         document.addEventListener('mouseup', () => {
+<<<<<<< HEAD
             // 只有拖拽结束时才保存宽度
             if (isResizing) {
                 localStorage.setItem('sidebar_width', sidebar.offsetWidth);
             }
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
             isResizing = false;
             document.body.style.cursor = '';
             document.body.style.userSelect = '';
         });
 
+<<<<<<< HEAD
+=======
+        function navigateToPath() {
+            const input = document.getElementById('pathInput');
+            let path = input.value.trim();
+            if (path && !path.endsWith('\\')) {
+                path += '\\';
+            }
+            if (path) {
+                loadDirectory(path);
+            }
+        }
+
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         // 文件类型图标
         function getFileIcon(item) {
             if (item.is_dir) return '📁';
@@ -1342,6 +1725,7 @@
             return (bytes / 1024 / 1024 / 1024).toFixed(2) + ' GB';
         }
 
+<<<<<<< HEAD
         function formatTime(timestamp) {
             if (!timestamp) return '';
             const d = new Date(timestamp * 1000);
@@ -1352,6 +1736,8 @@
             return `${m}/${day} ${h}:${min}`;
         }
 
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
         async function loadDirectory(path) {
             currentPath = path;
             document.getElementById('fileTree').innerHTML = '<div class="loading">加载中...</div>';
@@ -1406,14 +1792,21 @@
                 const canPreview = item.is_previewable;
                 const escapedPath = item.path.replace(/'/g, "\\'");
                 const sizeStr = formatSize(item.size);
+<<<<<<< HEAD
                 const timeStr = formatTime(item.mtime);
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
                 
                 html += `<div class="file-item ${canPreview ? '' : 'non-previewable'}" onclick="${canPreview ? `loadFile('${escapedPath.replace(/\\/g, '\\\\')}')` : ''}">
                     <span class="icon">${icon}</span>
                     <span class="name">${escapeHtml(item.name)}</span>
+<<<<<<< HEAD
                     <span class="meta-group">
                         ${sizeStr ? `<span class="size">${sizeStr}</span>` : ''}${timeStr ? `<span class="time">${timeStr}</span>` : ''}
                     </span>
+=======
+                    ${sizeStr ? `<span class="size">${sizeStr}</span>` : ''}
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
                 </div>`;
             });
 
@@ -1465,13 +1858,19 @@
                         const canPreview = item.is_previewable;
                         const escapedPath = item.path.replace(/'/g, "\\'");
                         const sizeStr = formatSize(item.size);
+<<<<<<< HEAD
                         const timeStr = formatTime(item.mtime);
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
                         
                         html += `<div class="file-item ${canPreview ? '' : 'non-previewable'}" onclick="${canPreview ? `loadFile('${escapedPath.replace(/\\/g, '\\\\')}')` : ''}">
                             <span class="icon">${icon}</span>
                             <span class="name">${escapeHtml(item.name)}</span>
                             ${sizeStr ? `<span class="size">${sizeStr}</span>` : ''}
+<<<<<<< HEAD
                             ${timeStr ? `<span class="time">${timeStr}</span>` : ''}
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
                         </div>`;
                     });
 
@@ -1530,6 +1929,7 @@
                 if (data.file_type === 'markdown') {
                     // Markdown 渲染
                     renderMarkdown(data.content);
+<<<<<<< HEAD
                 } else if (data.file_type === 'subtitle') {
                     // 字幕文件 - 表格展示
                     renderSubtitle(data.content, path);
@@ -1542,6 +1942,25 @@
                 } else if (data.file_type === 'text') {
                     // 纯文本
                     renderCode(data.content, 'plaintext');
+=======
+                    document.getElementById('pathInput').value = data.dir_path;
+                } else if (data.file_type === 'subtitle') {
+                    // 字幕文件 - 表格展示
+                    renderSubtitle(data.content, path);
+                    document.getElementById('pathInput').value = data.dir_path;
+                } else if (data.file_type === 'code') {
+                    // 代码文件 - 语法高亮
+                    renderCode(data.content, data.language || 'plaintext');
+                    document.getElementById('pathInput').value = data.dir_path;
+                } else if (data.file_type === 'csv') {
+                    // CSV/TSV 文件 - 表格展示
+                    renderCSV(data.content, path);
+                    document.getElementById('pathInput').value = data.dir_path;
+                } else if (data.file_type === 'text') {
+                    // 纯文本
+                    renderCode(data.content, 'plaintext');
+                    document.getElementById('pathInput').value = data.dir_path;
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
                 } else if (data.file_type === 'image') {
                     // 图片预览
                     const mediaUrl = `/api/media?path=${encodedPath}`;

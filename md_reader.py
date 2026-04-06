@@ -12,6 +12,7 @@ import os
 import sys
 import webbrowser
 from urllib.parse import unquote, quote
+<<<<<<< HEAD
 import ctypes
 from ctypes import wintypes
 
@@ -39,6 +40,8 @@ HIDDEN_NAMES = [
     '$RECYCLE.BIN',
     'System Volume Information',
 ]
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
 
 # 设置工作目录到脚本所在位置
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -216,6 +219,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             items = []
             for name in os.listdir(path):
                 full_path = os.path.join(path, name)
+<<<<<<< HEAD
                 # 三层过滤：隐藏名(.)开头 / 系统属性API / 黑名单
                 if name.startswith('.'):
                     continue
@@ -223,6 +227,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     continue
                 if name in HIDDEN_NAMES:
                     continue
+=======
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
                 is_dir = os.path.isdir(full_path)
                 ext = os.path.splitext(name)[1].lower() if not is_dir else ''
                 
@@ -233,8 +239,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     'is_md': ext in ['.md', '.markdown'],
                     'file_type': FILE_TYPES.get(ext),
                     'is_previewable': ext in SUPPORTED_EXTENSIONS,
+<<<<<<< HEAD
                     'size': os.path.getsize(full_path) if not is_dir else 0,
                     'mtime': os.path.getmtime(full_path) if not is_dir else 0
+=======
+                    'size': os.path.getsize(full_path) if not is_dir else 0
+>>>>>>> 0b0dd25fe7883006ad166273ffc705557fbd0232
                 })
             
             items.sort(key=lambda x: (not x['is_dir'], x['name'].lower()))
